@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let orderFilter = "active";
 
   const money = (n) => "₹" + Number(n).toFixed(0);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
   const STATUS_LABEL = {
     pending: "New", accepted: "Accepted", preparing: "Preparing",
     ready: "Ready", delivered: "Delivered", completed: "Completed", cancelled: "Cancelled"
@@ -121,13 +124,13 @@ document.addEventListener("DOMContentLoaded", () => {
     list.innerHTML = filtered.map((o) => `
       <div class="order-card">
         <div class="order-card-head">
-          <strong>${o.order_number}</strong>
+          <strong>${esc(o.order_number)}</strong>
           <span class="chip chip-${o.status}">${STATUS_LABEL[o.status]}</span>
         </div>
-        <div style="font-size:13.5px;color:#806e60">${o.customer_name} · ${new Date(o.placed_at).toLocaleTimeString()}</div>
-        ${o.customer_note ? `<div style="font-size:13px;color:#b85c20;margin-top:6px">Note: ${o.customer_note}</div>` : ""}
+        <div style="font-size:13.5px;color:#806e60">${esc(o.customer_name)} · ${new Date(o.placed_at).toLocaleTimeString()}</div>
+        ${o.customer_note ? `<div style="font-size:13px;color:#b85c20;margin-top:6px">Note: ${esc(o.customer_note)}</div>` : ""}
         <ul>
-          ${o.order_items.map((i) => `<li><span>${i.dish_name}</span><span>× ${i.quantity}</span></li>`).join("")}
+          ${o.order_items.map((i) => `<li><span>${esc(i.dish_name)}</span><span>× ${i.quantity}</span></li>`).join("")}
         </ul>
         <div class="order-card-foot">
           <div class="order-actions">
