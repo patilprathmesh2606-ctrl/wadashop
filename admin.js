@@ -13,6 +13,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let ordersChannel = null;
 
   const money = (n) => "₹" + Number(n).toFixed(0);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
   const STATUS_LABEL = {
     pending: "Pending", accepted: "Accepted", preparing: "Preparing",
     ready: "Ready", delivered: "Delivered", completed: "Completed", cancelled: "Cancelled"
@@ -117,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const { data } = await supabaseClient.from("categories").select("id, name, slug").order("sort_order");
     categories = data || [];
     const select = document.getElementById("dishCategory");
-    select.innerHTML = categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+    select.innerHTML = categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
   }
 
   async function loadDishes() {
@@ -139,9 +142,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     body.innerHTML = dishes.map((d) => `
       <tr>
-        <td><img class="dish-thumb" src="${d.image_url || ""}" alt="${d.name}"></td>
-        <td><strong>${d.name}</strong>${d.badge ? ` <span class="chip chip-ready">${d.badge}</span>` : ""}</td>
-        <td>${d.categories?.name || "—"}</td>
+        <td><img class="dish-thumb" src="${esc(d.image_url || "")}" alt="${esc(d.name)}"></td>
+        <td><strong>${esc(d.name)}</strong>${d.badge ? ` <span class="chip chip-ready">${esc(d.badge)}</span>` : ""}</td>
+        <td>${esc(d.categories?.name || "—")}</td>
         <td>${money(d.price)}</td>
         <td>${d.is_available ? `<span class="chip chip-completed">Available</span>` : `<span class="chip chip-cancelled">Hidden</span>`}</td>
         <td>
@@ -309,13 +312,13 @@ document.addEventListener("DOMContentLoaded", () => {
     list.innerHTML = filtered.map((o) => `
       <div class="order-card">
         <div class="order-card-head">
-          <strong>${o.order_number}</strong>
+          <strong>${esc(o.order_number)}</strong>
           <span class="chip chip-${o.status}">${STATUS_LABEL[o.status]}</span>
         </div>
-        <div style="font-size:13.5px;color:#806e60">${o.customer_name} · ${o.customer_phone} · ${new Date(o.placed_at).toLocaleString()}</div>
-        ${o.customer_note ? `<div style="font-size:13px;color:#b85c20;margin-top:6px">Note: ${o.customer_note}</div>` : ""}
+        <div style="font-size:13.5px;color:#806e60">${esc(o.customer_name)} · ${esc(o.customer_phone)} · ${new Date(o.placed_at).toLocaleString()}</div>
+        ${o.customer_note ? `<div style="font-size:13px;color:#b85c20;margin-top:6px">Note: ${esc(o.customer_note)}</div>` : ""}
         <ul>
-          ${o.order_items.map((i) => `<li><span>${i.dish_name} × ${i.quantity}</span><span>${money(i.line_total)}</span></li>`).join("")}
+          ${o.order_items.map((i) => `<li><span>${esc(i.dish_name)} × ${i.quantity}</span><span>${money(i.line_total)}</span></li>`).join("")}
         </ul>
         <div class="order-card-foot">
           <strong>${money(o.grand_total)} <span style="font-weight:500;font-size:12.5px;color:#806e60">(incl. tax ${money(o.tax_amount)})</span></strong>
@@ -379,8 +382,8 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `<tr><td colspan="6" class="empty-state">No completed orders on this date.</td></tr>`
       : rows.map((r) => `
         <tr>
-          <td>${r.order_number}</td>
-          <td>${r.customer_name}</td>
+          <td>${esc(r.order_number)}</td>
+          <td>${esc(r.customer_name)}</td>
           <td>${new Date(r.completed_at).toLocaleTimeString()}</td>
           <td>${money(r.subtotal)}</td>
           <td>${money(r.tax_amount)}</td>
